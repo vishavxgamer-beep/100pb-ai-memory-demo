@@ -4,9 +4,9 @@ import random
 import time
 
 # --- PAGE SETUP ---
-st.set_page_config(page_title="OptixMem 100 PB — Sub-Nanosecond AI Memory", layout="wide")
+st.set_page_config(page_title="AetherMem Technologies — 100 PB Sub-Nanosecond AI Memory", layout="wide")
 
-st.title("⚡ OptixMem 100 PB: Sub-Nanosecond Unified AI Memory")
+st.title("⚡ AetherMem Technologies — 100 PB Sub-Nanosecond AI Memory")
 st.markdown(
     "**Interactive Architecture Simulator:** Demonstrates how a **CPU Socket-Integrated Memory Chiplet (~0.8 ns)**, "
     "**Hardware Compression + Deduplication**, and **Optical Rack Pooling** deliver up to **100 PB** of unified RAM "
@@ -16,7 +16,7 @@ st.markdown(
 st.divider()
 
 # --- SIDEBAR CONTROLS ---
-st.sidebar.header("🎛️ Hardware & Subscription Controls")
+st.sidebar.header("🎛️ AetherMem Hardware & Plan Controls")
 
 form_factor = st.sidebar.radio(
     "1. Chip Mounting Architecture",
@@ -92,7 +92,7 @@ with left_col:
     infra_df = pd.DataFrame({
         "Metric": ["Server Racks Needed", "Floor Space (x100 sq. ft.)", "Power & Cooling (MW)"],
         "Traditional AI Infrastructure": [trad_racks, trad_sqft / 100.0, trad_mw],
-        "OptixMem 100 PB System": [your_racks, your_sqft / 100.0, your_mw]
+        "AetherMem 100 PB System": [your_racks, your_sqft / 100.0, your_mw]
     }).set_index("Metric")
     st.bar_chart(infra_df)
     st.caption(f"✅ Cuts floor space by **{space_saved_pct:.1f}%** ({your_sqft:,} sq. ft. vs {trad_sqft:,} sq. ft.).")
@@ -101,7 +101,7 @@ with right_col:
     st.subheader("⏱️ Memory Latency Comparison (Lower is Faster)")
     latency_df = pd.DataFrame({
         "Memory Tier": [
-            "1. OptixMem (Socket SRAM + Prefetcher)",
+            "1. AetherMem (Socket SRAM + Prefetcher)",
             "2. Standard Server DDR5 RAM Stick",
             "3. Cold Optical Rack Fetch (Cache Miss)",
             "4. Traditional SSD / Network Overflow"
@@ -131,7 +131,7 @@ if st.button("▶️ Run Live AI Inference Memory Trace"):
     st.dataframe(pd.DataFrame(trace_rows), use_container_width=True, height=250)
 
 # --- SUMMARY TABLE ---
-st.subheader("📋 Technical Summary Sheet")
+st.subheader("📋 AetherMem Technical Summary Sheet")
 summary_data = pd.DataFrame({
     "Specification": [
         "Hardware Form Factor",
@@ -151,7 +151,7 @@ summary_data = pd.DataFrame({
         f"{trad_racks:,} Racks",
         f"{trad_mw} MW"
     ],
-    "OptixMem Custom Architecture": [
+    "AetherMem Technologies": [
         form_factor.split("(")[0].strip(),
         quality_mode.split(":")[0],
         quality_label,
