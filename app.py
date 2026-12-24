@@ -1,28 +1,36 @@
+import os
 import streamlit as st
 import pandas as pd
 import random
 
-st.set_page_config(page_title="AetherMem Technologies", page_icon="logo.png", layout="wide")
+has_logo = os.path.exists("logo.png")
+st.set_page_config(page_title="AetherMem Technologies", page_icon="logo.png" if has_logo else "💠", layout="wide")
 
-# --- PERMANENT COMPANY LOGO + HEADER ---
 h_logo, h_text = st.columns([1.2, 6])
 with h_logo:
-    st.image("logo.png", width=135)
+    if has_logo:
+        st.image("logo.png", width=135)
+    else:
+        st.info("💠 **AM**\nAetherMem")
 with h_text:
     st.title("AetherMem Technologies")
     st.markdown("**HQ: Jaitu, Punjab** • Sub-Nanosecond (0.8 ns) Socket Interposer & 3.2 ns PCIe Card • **1 GB → Infinite** Elastic Scaling • Universal Cross-OS (Linux, Windows, macOS & Custom OS)")
 
 st.divider()
 
-st.sidebar.image("logo.png", width=110)
+if has_logo:
+    st.sidebar.image("logo.png", width=110)
+
 st.sidebar.header("🎛️ AetherMem Controls")
 form_factor = st.sidebar.radio("1. Hardware Option", [
     "Option 2: Custom Motherboard Socket Interposer (0.8 ns — Non-Removable)",
     "Option 1: Plug & Play PCIe/CXL Card (3.2 ns — Fits Existing Servers)"
 ])
-rack_option = st.sidebar.radio("2. Rack Option (Available for Both)", [
-    "Cloud Optical Racks (0 Customer Space — 450 ns Cold Miss)",
-    "On-Premise Optical Racks (Next to Server — 120 ns Cold Miss)"
+
+mem_source = st.sidebar.radio("2. Memory Pool Source (3 Flexible Options)", [
+    "Mode A: Multiply Customer's Existing Server RAM (0 Cloud / 0 Racks)",
+    "Mode B: AetherMem Cloud Optical Pool (Over Fiber — 0 Customer Racks)",
+    "Mode C: On-Premise Optical Racks (Installed Next to Customer Server)"
 ])
 
 st.sidebar.markdown("**3. Custom Memory Size (1 GB → Infinite)**")
@@ -72,9 +80,24 @@ is_socket = "0.8 ns" in form_factor
 sram_ns = 0.8 if is_socket else 3.2
 hw_name = "Socket Interposer (0.8 ns)" if is_socket else "PCIe/CXL Card (3.2 ns)"
 
-is_prem = "On-Premise" in rack_option
-miss_ns = 120.0 if is_prem else 450.0
-rack_name = "On-Premise Racks (120 ns)" if is_prem else "Cloud Racks (0 Space)"
+if "Mode A" in mem_source:
+    miss_ns = 85.0
+    src_name = "Existing Local DDR5 RAM (Multiplied)"
+    new_racks_needed = 0.0
+    price_per_tb_inr = 15000.0
+    margin_pct = 95
+elif "Mode B" in mem_source:
+    miss_ns = 450.0
+    src_name = "AetherMem Cloud Optical Pool"
+    new_racks_needed = 0.0
+    price_per_tb_inr = 45000.0
+    margin_pct = 81
+else:
+    miss_ns = 120.0
+    src_name = "On-Premise Optical Racks"
+    new_racks_needed = max(1.0, (plan_tb / (6.0 if "Mode 1" in quality_mode else 10.0)) / 125.0)
+    price_per_tb_inr = 25000.0
+    margin_pct = 66
 
 hit_p = prefetch_acc / 100.0
 eff_ns = (hit_p * sram_ns) + ((1.0 - hit_p) * miss_ns)
@@ -86,12 +109,13 @@ phys_str = fmt(phys_tb)
 
 trad_racks = max(1.0, plan_tb / 30.0)
 your_racks = max(1.0, phys_tb / 125.0)
-cust_racks = your_racks if is_prem else 0.0
 trad_mw = max(0.01, (trad_racks * 110.0) / 1000.0)
 your_mw = max(0.01, (your_racks * 60.0) / 1000.0)
 saved_pct = max(0.0, (1.0 - (your_mw / trad_mw)) * 100.0)
 co2_yr = max(0.0, trad_mw - your_mw) * 8760 * 0.71
-cost_cr = (plan_tb * 0.008) * (1.0 - (1.0 / red))
+trad_cost_cr = (plan_tb * 90000.0) / 1e7
+your_cost_cr = (plan_tb * price_per_tb_inr) / 1e7
+cust_saved_cr = max(0.0, trad_cost_cr - your_cost_cr)
 
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("Active Unified Memory", plan_str, "1 GB → Infinite (128-Bit)")
@@ -101,12 +125,12 @@ m4.metric("Thermal Load (100% Load)", "58°C (58% Cap)", "Liquid Cooled (≤ 60�
 
 t1, t2, t3, t4 = st.columns(4)
 t1.metric("Electricity Saved", f"{saved_pct:.1f}%", f"{fmt_num(your_mw)} MW vs {fmt_num(trad_mw)} MW")
-t2.metric("Customer Cost Saved", f"₹{fmt_num(cost_cr)} Cr/mo", "vs. Traditional Racks")
+t2.metric("Customer Monthly Savings", f"₹{fmt_num(cust_saved_cr)} Cr/mo", f"AetherMem Margin: ~{margin_pct}%")
 t3.metric("Carbon (CO₂) Avoided", f"{fmt_int(co2_yr)} Tons/yr", "Resource Sustainability")
 t4.metric("OS Compatibility", "100% Universal OS", "Linux, Win, macOS, Custom")
 
 st.divider()
-st.subheader("🖼️ Visual System Blueprint: Hardware & Optical Architecture")
+st.subheader("🖼️ Visual System Blueprint: Hardware & Memory Architecture")
 b1, a1, b2, a2, b3 = st.columns([3, 1, 3.5, 1, 3])
 with b1:
     with st.container(border=True):
@@ -121,11 +145,16 @@ with b2:
         st.warning("**4.5×4.5 cm Socket Interposer (0.8 ns)**" if is_socket else "**16.8×6.9 cm PCIe Card (3.2 ns)**")
         st.caption(f"• On-Die SRAM + Prefetcher ({prefetch_acc:.2f}%)\n• {red:.0f}x Squeezer + KV-Cache Share\n• ≤ 60°C Liquid Cooled + Auto-Wipe")
 with a2:
-    st.markdown("\n\n**⬅️ Laser ➡️**\n\n`Optics`")
+    st.markdown("\n\n**⬅️ Bus/Optics ➡️**\n\n`Fabric`")
 with b3:
     with st.container(border=True):
-        st.markdown("### 3️⃣ Optical Memory Pool")
-        st.info(f"**On-Premise ({fmt_int(your_racks)} Racks)** • 120 ns" if is_prem else f"**Cloud Racks ({fmt_int(your_racks)} Racks)** • 0 Space")
+        st.markdown("### 3️⃣ Backing Memory Pool")
+        if "Mode A" in mem_source:
+            st.info(f"**Existing Local DDR5 RAM**\n0 Cloud / 0 Racks • **85 ns** Miss")
+        elif "Mode B" in mem_source:
+            st.info(f"**AetherMem Cloud ({fmt_int(your_racks)} Racks)**\n0 Customer Space • **450 ns** Miss")
+        else:
+            st.info(f"**On-Premise ({fmt_int(your_racks)} Racks)**\n1–2 m Laser Fiber • **120 ns** Miss")
         st.success(f"**Physical: {phys_str}** → Delivers **{plan_str}**")
 
 st.divider()
@@ -142,7 +171,7 @@ with c_left:
 with c_right:
     st.subheader("⏱️ Read Latency Comparison (Nanoseconds)")
     st.bar_chart(pd.DataFrame({
-        "Tier": ["1. AetherMem", "2. DDR5 Stick", "3. Cold Optical", "4. SSD Overflow"],
+        "Tier": ["1. AetherMem", "2. DDR5 Stick", "3. Backing Miss", "4. SSD Overflow"],
         "Latency (ns)": [round(eff_ns, 2), 85.0, miss_ns, 12000.0]
     }).set_index("Tier"))
 
@@ -164,7 +193,7 @@ with tr_c:
         {
             "Step": r["Step"],
             "Virtual Address": r["Address"],
-            "Hardware Path": f"{hw_name} — Prefetched" if r["Hit"] else f"{rack_name} (Cold Miss)",
+            "Hardware Path": f"{hw_name} — Prefetched" if r["Hit"] else f"{src_name} (Cold Miss)",
             "Latency": f"{sram_ns if r['Hit'] else miss_ns:.1f} ns"
         }
         for r in st.session_state["tr"]
@@ -173,7 +202,7 @@ with tr_c:
 
 st.subheader("📋 AetherMem Full-Stack Summary")
 st.table(pd.DataFrame({
-    "Feature": ["Scaling Range", "Hardware Option", "Rack Option", "OS Support", "Quality Mode", "Effective Latency", "Physical Silicon", "Cooling & Security"],
-    "Traditional": ["Fixed (~1–4 TB)", "DDR5 DIMM Slots", f"{fmt_int(trad_racks)} Racks", "OS-Specific", "1x Raw", "85–12,000+ ns", plan_str, "85°C+ Air; Removable"],
-    "AetherMem": [f"1 GB → Infinite ({plan_str})", hw_name, f"{rack_name} ({fmt_int(cust_racks)} Cust. Racks)", "Linux, Win, macOS, Custom", q_lbl, f"{eff_ns:.2f} ns", f"{phys_str} ({red:.0f}x)", "≤ 60°C Liquid + Auto-Wipe"]
+    "Feature": ["Scaling Range", "Hardware Option", "Memory Backing Mode", "OS Support", "Effective Latency", "Physical Silicon", "Recurring SaaS Margin", "Cooling & Security"],
+    "Traditional": ["Fixed (~1–4 TB)", "DDR5 DIMM Slots", f"{fmt_int(trad_racks)} Racks", "OS-Specific", "85–12,000+ ns", plan_str, "One-Time Hardware", "85°C+ Air; Removable"],
+    "AetherMem": [f"1 GB → Infinite ({plan_str})", hw_name, f"{src_name} ({fmt_int(new_racks_needed)} New Cust. Racks)", "Linux, Win, macOS, Custom", f"{eff_ns:.2f} ns", f"{phys_str} ({red:.0f}x)", f"~{margin_pct}% Monthly SaaS", "≤ 60°C Liquid + Auto-Wipe"]
 }))
