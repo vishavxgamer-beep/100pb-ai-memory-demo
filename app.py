@@ -81,15 +81,16 @@ is_socket = "0.8 ns" in form_factor
 sram_ns = 0.8 if is_socket else 3.2
 hw_name = "Socket Interposer (0.8 ns)" if is_socket else "PCIe/CXL Card (3.2 ns)"
 
+# Physics-calibrated CXL 5.0 + Optical Cold Miss Latencies (matching real-world 170-450 ns CXL specs)
 if "Mode D" in mem_source:
-    miss_ns = 195.0
+    miss_ns = 310.0
     src_name = "Hybrid (Local RAM + Cloud Overflow)"
     new_racks_needed = 0.0
     price_per_tb_inr = 37500.0
     margin_pct = 88
 elif "Mode A" in mem_source:
-    miss_ns = 85.0
-    src_name = "Existing Local DDR5 RAM (Multiplied)"
+    miss_ns = 170.0
+    src_name = "Existing Local DDR5 RAM (CXL Multiplied)"
     new_racks_needed = 0.0
     price_per_tb_inr = 30000.0
     margin_pct = 95
@@ -100,7 +101,7 @@ elif "Mode B" in mem_source:
     price_per_tb_inr = 45000.0
     margin_pct = 81
 else:
-    miss_ns = 120.0
+    miss_ns = 220.0
     src_name = "On-Premise Optical Racks"
     new_racks_needed = max(1.0, (plan_tb / (6.0 if "Mode 1" in quality_mode else 10.0)) / 125.0)
     price_per_tb_inr = 25000.0
@@ -126,7 +127,7 @@ cust_saved_cr = max(0.0, trad_cost_cr - your_cost_cr)
 
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("Active Unified Memory", plan_str, "Min 10 TB → Infinite (128-Bit)")
-m2.metric("Effective Read Speed", f"{eff_ns:.2f} ns", f"{sram_ns} ns Hit / {miss_ns:.0f} ns Miss")
+m2.metric("Effective Read Speed", f"{eff_ns:.2f} ns", f"{sram_ns} ns Hit / {miss_ns:.0f} ns CXL Miss")
 m3.metric("Physical Silicon Needed", phys_str, f"{red:.0f}x Silicon Multiplier")
 m4.metric("Thermal Load (100% Load)", "58°C (58% Cap)", "Liquid Cooled (≤ 60°C)")
 
@@ -157,13 +158,13 @@ with b3:
     with st.container(border=True):
         st.markdown("### 3️⃣ Backing Memory Pool")
         if "Mode D" in mem_source:
-            st.info(f"**Hybrid Tiering (Local + Cloud)**\n0 Customer Racks • **195 ns** Avg Miss")
+            st.info(f"**Hybrid Tiering (Local + Cloud)**\n0 Customer Racks • **310 ns** Avg Miss")
         elif "Mode A" in mem_source:
-            st.info(f"**Existing Local DDR5 RAM**\n0 Cloud / 0 Racks • **85 ns** Miss")
+            st.info(f"**Existing Local DDR5 RAM**\n0 Cloud / 0 Racks • **170 ns** CXL Miss")
         elif "Mode B" in mem_source:
             st.info(f"**AetherMem Cloud ({fmt_int(your_racks)} Racks)**\n0 Customer Space • **450 ns** Miss")
         else:
-            st.info(f"**On-Premise ({fmt_int(your_racks)} Racks)**\n1–2 m Laser Fiber • **120 ns** Miss")
+            st.info(f"**On-Premise ({fmt_int(your_racks)} Racks)**\n1–2 m Laser Fiber • **220 ns** Miss")
         st.success(f"**Physical: {phys_str}** → Delivers **{plan_str}**")
 
 st.divider()
@@ -180,7 +181,7 @@ with c_left:
 with c_right:
     st.subheader("⏱️ Read Latency Comparison (Nanoseconds)")
     st.bar_chart(pd.DataFrame({
-        "Tier": ["1. AetherMem", "2. DDR5 Stick", "3. Backing Miss", "4. SSD Overflow"],
+        "Tier": ["1. AetherMem", "2. DDR5 Stick", "3. Raw CXL/Optical", "4. SSD Overflow"],
         "Latency (ns)": [round(eff_ns, 2), 85.0, miss_ns, 12000.0]
     }).set_index("Tier"))
 
@@ -212,6 +213,6 @@ with tr_c:
 st.subheader("📋 AetherMem Full-Stack Summary")
 st.table(pd.DataFrame({
     "Feature": ["Enterprise Scaling Range", "Hardware Option", "Memory Backing Mode", "OS Support", "Effective Latency", "Physical Silicon", "Recurring SaaS Margin", "Cooling & Security"],
-    "Traditional": ["Fixed (~1–4 TB)", "DDR5 DIMM Slots", f"{fmt_int(trad_racks)} Racks", "OS-Specific", "85–12,000+ ns", plan_str, "One-Time Hardware", "85°C+ Air; Removable"],
+    "Traditional": ["Fixed (~1–4 TB)", "DDR5 DIMM Slots", f"{fmt_int(trad_racks)} Racks", "OS-Specific", "85–400+ ns (12k SSD)", plan_str, "One-Time Hardware", "85°C+ Air; Removable"],
     "AetherMem": [f"Min 10 TB → Infinite ({plan_str})", hw_name, f"{src_name} ({fmt_int(new_racks_needed)} New Cust. Racks)", "Linux, Win, macOS, Custom", f"{eff_ns:.2f} ns", f"{phys_str} ({red:.0f}x)", f"~{margin_pct}% Monthly SaaS", "≤ 60°C Liquid + Auto-Wipe"]
 }))
