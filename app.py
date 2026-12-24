@@ -3,8 +3,8 @@ import pandas as pd
 import random
 
 st.set_page_config(page_title="AetherMem Technologies", page_icon="⚡", layout="wide")
-st.title("⚡ AetherMem Technologies")
-st.markdown("** Jaitu, Punjab** • 0.8 ns Socket Interposer / 3.2 ns PCIe Card • 1 GB → Infinite Elastic Scaling • Universal Cross-OS (Linux, Windows, macOS & Custom OS)")
+st.title("AetherMem Technologies")
+st.markdown("**Jaitu, Punjab** • 0.8 ns Socket Interposer / 3.2 ns PCIe Card • 1 GB → Infinite Elastic Scaling • Universal Cross-OS (Linux, Windows, macOS & Custom OS)")
 st.divider()
 
 st.sidebar.header("🎛️ AetherMem Controls")
@@ -19,7 +19,7 @@ rack_option = st.sidebar.radio("2. Rack Option (Available for Both)", [
 
 st.sidebar.markdown("**3. Custom Memory Size (1 GB → Infinite)**")
 c1, c2 = st.sidebar.columns([2, 1])
-mem_amount = c1.number_input("Amount", min_value=1.0, value=100.0, step=10.0, label_visibility="collapsed")
+mem_amount = c1.number_input("Amount", min_value=1.0, max_value=1e290, value=100.0, step=10.0, label_visibility="collapsed")
 mem_unit = c2.selectbox("Unit", ["GB", "TB", "PB", "EB (Exabyte)"], index=2, label_visibility="collapsed")
 
 quality_mode = st.sidebar.radio("4. Quality & Compression Mode", [
@@ -31,11 +31,24 @@ prefetch_acc = st.sidebar.slider("5. AI Prefetcher Accuracy (%)", 95.00, 99.98, 
 unit_tb = {"GB": 0.001, "TB": 1.0, "PB": 1000.0, "EB (Exabyte)": 1000000.0}
 plan_tb = float(mem_amount) * unit_tb[mem_unit]
 
+def fmt_num(val):
+    if val >= 1e12:
+        return f"{val:.2e}"
+    return f"{val:,.2f}"
+
+def fmt_int(val):
+    if val >= 1e12:
+        return f"{val:.2e}"
+    return f"{round(val):,}"
+
 def fmt(tb):
-    if tb < 1.0: return f"{tb * 1000:,.2f} GB"
-    if tb < 1000.0: return f"{tb:,.2f} TB"
-    if tb < 1000000.0: return f"{tb / 1000.0:,.2f} PB"
-    return f"{tb / 1000000.0:,.2f} EB"
+    if tb < 1.0:
+        return f"{fmt_num(tb * 1000)} GB"
+    if tb < 1000.0:
+        return f"{fmt_num(tb)} TB"
+    if tb < 1000000.0:
+        return f"{fmt_num(tb / 1000.0)} PB"
+    return f"{fmt_num(tb / 1000000.0)} EB"
 
 plan_str = fmt(plan_tb)
 
@@ -63,14 +76,14 @@ q_lbl = "100% Bit-Exact Lossless" if red == 6.0 else "99.8%+ AI Accuracy (Turbo)
 phys_tb = plan_tb / red
 phys_str = fmt(phys_tb)
 
-trad_racks = max(1, round(plan_tb / 30.0))
-your_racks = max(1, round(phys_tb / 125.0))
-cust_racks = your_racks if is_prem else 0
-trad_mw = max(0.01, round((trad_racks * 110.0) / 1000.0, 2))
-your_mw = max(0.01, round((your_racks * 60.0) / 1000.0, 2))
+trad_racks = max(1.0, plan_tb / 30.0)
+your_racks = max(1.0, phys_tb / 125.0)
+cust_racks = your_racks if is_prem else 0.0
+trad_mw = max(0.01, (trad_racks * 110.0) / 1000.0)
+your_mw = max(0.01, (your_racks * 60.0) / 1000.0)
 saved_pct = max(0.0, (1.0 - (your_mw / trad_mw)) * 100.0)
-co2_yr = round(max(0.0, trad_mw - your_mw) * 8760 * 0.71)
-cost_cr = round((plan_tb * 0.008) * (1.0 - (1.0 / red)), 2)
+co2_yr = max(0.0, trad_mw - your_mw) * 8760 * 0.71
+cost_cr = (plan_tb * 0.008) * (1.0 - (1.0 / red))
 
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("Active Unified Memory", plan_str, "1 GB → Infinite (128-Bit)")
@@ -79,9 +92,9 @@ m3.metric("Physical Silicon Needed", phys_str, f"{red:.0f}x Silicon Multiplier")
 m4.metric("Thermal Load (100% Load)", "58°C (58% Cap)", "Liquid Cooled (≤ 60°C)")
 
 t1, t2, t3, t4 = st.columns(4)
-t1.metric("Electricity Saved", f"{saved_pct:.1f}%", f"{your_mw:,.2f} MW vs {trad_mw:,.2f} MW")
-t2.metric("Customer Cost Saved", f"₹{cost_cr:,.2f} Cr/mo", "vs. Traditional Racks")
-t3.metric("Carbon (CO₂) Avoided", f"{co2_yr:,} Tons/yr", "Resource Sustainability")
+t1.metric("Electricity Saved", f"{saved_pct:.1f}%", f"{fmt_num(your_mw)} MW vs {fmt_num(trad_mw)} MW")
+t2.metric("Customer Cost Saved", f"₹{fmt_num(cost_cr)} Cr/mo", "vs. Traditional Racks")
+t3.metric("Carbon (CO₂) Avoided", f"{fmt_int(co2_yr)} Tons/yr", "Resource Sustainability")
 t4.metric("OS Compatibility", "100% Universal OS", "Linux, Win, macOS, Custom")
 
 st.divider()
@@ -104,17 +117,19 @@ with a2:
 with b3:
     with st.container(border=True):
         st.markdown("### 3️⃣ Optical Memory Pool")
-        st.info(f"**On-Premise ({your_racks:,} Racks)** • 120 ns" if is_prem else f"**Cloud Racks ({your_racks:,} Racks)** • 0 Space")
+        st.info(f"**On-Premise ({fmt_int(your_racks)} Racks)** • 120 ns" if is_prem else f"**Cloud Racks ({fmt_int(your_racks)} Racks)** • 0 Space")
         st.success(f"**Physical: {phys_str}** → Delivers **{plan_str}**")
 
 st.divider()
 c_left, c_right = st.columns(2)
 with c_left:
-    st.subheader("🏢 Infrastructure Comparison (Lower is Better)")
+    st.subheader("🏢 Relative Infrastructure Footprint (%)")
+    rel_your_pct = round((your_racks / trad_racks) * 100.0, 2)
+    rel_pwr_pct = round((your_mw / trad_mw) * 100.0, 2)
     st.bar_chart(pd.DataFrame({
-        "Metric": ["Racks Needed", "Space (x100 sq ft)", "Power (MW)"],
-        "Traditional": [trad_racks, trad_racks * 0.3, trad_mw],
-        "AetherMem": [your_racks, your_racks * 0.3, your_mw]
+        "Metric": ["Racks Needed (%)", "Floor Space (%)", "Power & Cooling (%)"],
+        "Traditional": [100.0, 100.0, 100.0],
+        "AetherMem": [rel_your_pct, rel_your_pct, rel_pwr_pct]
     }).set_index("Metric"))
 with c_right:
     st.subheader("⏱️ Read Latency Comparison (Nanoseconds)")
@@ -134,13 +149,13 @@ with tr_c:
     st.subheader(f"🔬 Live AI Memory Trace ({sram_ns} ns Mode)")
     if st.button("▶️ Run 50-Step Live Trace") or "tr" not in st.session_state:
         st.session_state["tr"] = [
-            {"Step": i, "Address": fmt(random.uniform(0.001, max(0.002, plan_tb))), "Hit": random.random() < hit_p}
+            {"Step": i, "Fraction": random.uniform(0.001, 1.0), "Hit": random.random() < hit_p}
             for i in range(1, 51)
         ]
     df_tr = pd.DataFrame([
         {
             "Step": r["Step"],
-            "Virtual Address": r["Address"],
+            "Virtual Address": fmt(max(0.001, plan_tb * r["Fraction"])),
             "Hardware Path": f"{hw_name} — Prefetched" if r["Hit"] else f"{rack_name} (Cold Miss)",
             "Latency": f"{sram_ns if r['Hit'] else miss_ns:.1f} ns"
         }
@@ -151,6 +166,6 @@ with tr_c:
 st.subheader("📋 AetherMem Full-Stack Summary")
 st.table(pd.DataFrame({
     "Feature": ["Scaling Range", "Hardware Option", "Rack Option", "OS Support", "Quality Mode", "Effective Latency", "Physical Silicon", "Cooling & Security"],
-    "Traditional": ["Fixed (~1–4 TB)", "DDR5 DIMM Slots", f"{trad_racks:,} Racks", "OS-Specific", "1x Raw", "85–12,000+ ns", plan_str, "85°C+ Air; Removable"],
-    "AetherMem": [f"1 GB → Infinite ({plan_str})", hw_name, f"{rack_name} ({cust_racks:,} Cust. Racks)", "Linux, Win, macOS, Custom", q_lbl, f"{eff_ns:.2f} ns", f"{phys_str} ({red:.0f}x)", "≤ 60°C Liquid + Auto-Wipe"]
+    "Traditional": ["Fixed (~1–4 TB)", "DDR5 DIMM Slots", f"{fmt_int(trad_racks)} Racks", "OS-Specific", "1x Raw", "85–12,000+ ns", plan_str, "85°C+ Air; Removable"],
+    "AetherMem": [f"1 GB → Infinite ({plan_str})", hw_name, f"{rack_name} ({fmt_int(cust_racks)} Cust. Racks)", "Linux, Win, macOS, Custom", q_lbl, f"{eff_ns:.2f} ns", f"{phys_str} ({red:.0f}x)", "≤ 60°C Liquid + Auto-Wipe"]
 }))
