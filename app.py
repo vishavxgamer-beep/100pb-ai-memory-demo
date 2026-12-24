@@ -204,5 +204,5 @@ st.subheader("📋 AetherMem Full-Stack Summary")
 st.table(pd.DataFrame({
     "Feature": ["Enterprise Scaling Range", "Hardware Option", "Memory Backing Mode", "OS Support", "Effective Latency", "Physical Silicon", "Recurring SaaS Margin", "Cooling & Security"],
     "Traditional": ["Fixed (~1–4 TB)", "DDR5 DIMM Slots", f"{fmt_int(trad_racks)} Racks", "OS-Specific", "85–12,000+ ns", plan_str, "One-Time Hardware", "85°C+ Air; Removable"],
-    "AetherMem": [f"Min 10 TB → Infinite ({plan_str})", hw_name, f"{src_name} ({fmt_int(new_racks_needed)} New Cust. Racks)", "Linux, Win, macOS, Custom", f"{eff_ns:.2f} ns", f"{phys_str} ({red:.0f}x)", f"~{margin_pct}% Monthly SaaS", "≤ 60°C Liquid + Auto-Wipe"]
+    "AetherMem": [f"Min 10 TB → ({plan_str})", hw_name, f"{src_name} ({fmt_int(new_racks_needed)} New Cust. Racks)", "Linux, Win, macOS, Custom", f"{eff_ns:.2f} ns", f"{phys_str} ({red:.0f}x)", f"~{margin_pct}% Monthly SaaS", "≤ 60°C Liquid + Auto-Wipe"]
 }))
