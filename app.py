@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import random
 
-st.set_page_config(page_title="AetherMem Technologies", page_icon="AetherMem Chip Orbit Logo.png", layout="wide")
+st.set_page_config(page_title="AetherMem Technologies", page_icon="logo.png", layout="wide")
 
 # --- PERMANENT COMPANY LOGO + HEADER ---
 h_logo, h_text = st.columns([1.2, 6])
