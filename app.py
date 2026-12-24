@@ -27,7 +27,8 @@ form_factor = st.sidebar.radio("1. Hardware Option", [
     "Option 1: Plug & Play PCIe/CXL Card (3.2 ns — Fits Existing Servers)"
 ])
 
-mem_source = st.sidebar.radio("2. Memory Pool Source (3 Flexible Options)", [
+mem_source = st.sidebar.radio("2. Memory Pool Source (4 Flexible Modes)", [
+    "Mode D: Hybrid Auto-Tiering (Local Server RAM + Cloud Overflow)",
     "Mode A: Multiply Customer's Existing Server RAM (0 Cloud / 0 Racks)",
     "Mode B: AetherMem Cloud Optical Pool (Over Fiber — 0 Customer Racks)",
     "Mode C: On-Premise Optical Racks (Installed Next to Customer Server)"
@@ -80,7 +81,13 @@ is_socket = "0.8 ns" in form_factor
 sram_ns = 0.8 if is_socket else 3.2
 hw_name = "Socket Interposer (0.8 ns)" if is_socket else "PCIe/CXL Card (3.2 ns)"
 
-if "Mode A" in mem_source:
+if "Mode D" in mem_source:
+    miss_ns = 195.0
+    src_name = "Hybrid (Local RAM + Cloud Overflow)"
+    new_racks_needed = 0.0
+    price_per_tb_inr = 37500.0
+    margin_pct = 88
+elif "Mode A" in mem_source:
     miss_ns = 85.0
     src_name = "Existing Local DDR5 RAM (Multiplied)"
     new_racks_needed = 0.0
@@ -149,7 +156,9 @@ with a2:
 with b3:
     with st.container(border=True):
         st.markdown("### 3️⃣ Backing Memory Pool")
-        if "Mode A" in mem_source:
+        if "Mode D" in mem_source:
+            st.info(f"**Hybrid Tiering (Local + Cloud)**\n0 Customer Racks • **195 ns** Avg Miss")
+        elif "Mode A" in mem_source:
             st.info(f"**Existing Local DDR5 RAM**\n0 Cloud / 0 Racks • **85 ns** Miss")
         elif "Mode B" in mem_source:
             st.info(f"**AetherMem Cloud ({fmt_int(your_racks)} Racks)**\n0 Customer Space • **450 ns** Miss")
@@ -204,5 +213,5 @@ st.subheader("📋 AetherMem Full-Stack Summary")
 st.table(pd.DataFrame({
     "Feature": ["Enterprise Scaling Range", "Hardware Option", "Memory Backing Mode", "OS Support", "Effective Latency", "Physical Silicon", "Recurring SaaS Margin", "Cooling & Security"],
     "Traditional": ["Fixed (~1–4 TB)", "DDR5 DIMM Slots", f"{fmt_int(trad_racks)} Racks", "OS-Specific", "85–12,000+ ns", plan_str, "One-Time Hardware", "85°C+ Air; Removable"],
-    "AetherMem": [f"Min 10 TB → ({plan_str})", hw_name, f"{src_name} ({fmt_int(new_racks_needed)} New Cust. Racks)", "Linux, Win, macOS, Custom", f"{eff_ns:.2f} ns", f"{phys_str} ({red:.0f}x)", f"~{margin_pct}% Monthly SaaS", "≤ 60°C Liquid + Auto-Wipe"]
+    "AetherMem": [f"Min 10 TB → Infinite ({plan_str})", hw_name, f"{src_name} ({fmt_int(new_racks_needed)} New Cust. Racks)", "Linux, Win, macOS, Custom", f"{eff_ns:.2f} ns", f"{phys_str} ({red:.0f}x)", f"~{margin_pct}% Monthly SaaS", "≤ 60°C Liquid + Auto-Wipe"]
 }))
