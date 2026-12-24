@@ -2,11 +2,19 @@ import streamlit as st
 import pandas as pd
 import random
 
-st.set_page_config(page_title="AetherMem Technologies", page_icon="⚡", layout="wide")
-st.title("AetherMem Technologies")
-st.markdown("**Jaitu, Punjab** • 0.8 ns Socket Interposer / 3.2 ns PCIe Card • 1 GB → Infinite Elastic Scaling • Universal Cross-OS (Linux, Windows, macOS & Custom OS)")
+st.set_page_config(page_title="AetherMem Technologies", page_icon="logo.png", layout="wide")
+
+# --- PERMANENT COMPANY LOGO + HEADER ---
+h_logo, h_text = st.columns([1.2, 6])
+with h_logo:
+    st.image("logo.png", width=135)
+with h_text:
+    st.title("AetherMem Technologies")
+    st.markdown("**HQ: Jaitu, Punjab** • Sub-Nanosecond (0.8 ns) Socket Interposer & 3.2 ns PCIe Card • **1 GB → Infinite** Elastic Scaling • Universal Cross-OS (Linux, Windows, macOS & Custom OS)")
+
 st.divider()
 
+st.sidebar.image("logo.png", width=110)
 st.sidebar.header("🎛️ AetherMem Controls")
 form_factor = st.sidebar.radio("1. Hardware Option", [
     "Option 2: Custom Motherboard Socket Interposer (0.8 ns — Non-Removable)",
@@ -98,7 +106,7 @@ t3.metric("Carbon (CO₂) Avoided", f"{fmt_int(co2_yr)} Tons/yr", "Resource Sust
 t4.metric("OS Compatibility", "100% Universal OS", "Linux, Win, macOS, Custom")
 
 st.divider()
-st.subheader("🖼️ Visual System Blueprint: How AetherMem Looks & Connects")
+st.subheader("🖼️ Visual System Blueprint: Hardware & Optical Architecture")
 b1, a1, b2, a2, b3 = st.columns([3, 1, 3.5, 1, 3])
 with b1:
     with st.container(border=True):
@@ -149,13 +157,13 @@ with tr_c:
     st.subheader(f"🔬 Live AI Memory Trace ({sram_ns} ns Mode)")
     if st.button("▶️ Run 50-Step Live Trace") or "tr" not in st.session_state:
         st.session_state["tr"] = [
-            {"Step": i, "Fraction": random.uniform(0.001, 1.0), "Hit": random.random() < hit_p}
+            {"Step": i, "Address": fmt(random.uniform(0.001, max(0.002, plan_tb))), "Hit": random.random() < hit_p}
             for i in range(1, 51)
         ]
     df_tr = pd.DataFrame([
         {
             "Step": r["Step"],
-            "Virtual Address": fmt(max(0.001, plan_tb * r["Fraction"])),
+            "Virtual Address": r["Address"],
             "Hardware Path": f"{hw_name} — Prefetched" if r["Hit"] else f"{rack_name} (Cold Miss)",
             "Latency": f"{sram_ns if r['Hit'] else miss_ns:.1f} ns"
         }
