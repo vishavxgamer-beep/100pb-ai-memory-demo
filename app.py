@@ -3,8 +3,8 @@ import pandas as pd
 import random
 
 st.set_page_config(page_title="AetherMem Technologies", page_icon="⚡", layout="wide")
-st.title("⚡ AetherMem Technologies — Unlimited Sub-Nanosecond AI Memory")
-st.markdown("**HQ: Jaitu, Punjab** • 0.8 ns Socket Interposer / 3.2 ns PCIe Card • 1 GB → Infinite Elastic Scaling • Universal Cross-OS (Linux, Windows, macOS & Custom OS)")
+st.title("⚡ AetherMem Technologies")
+st.markdown("** Jaitu, Punjab** • 0.8 ns Socket Interposer / 3.2 ns PCIe Card • 1 GB → Infinite Elastic Scaling • Universal Cross-OS (Linux, Windows, macOS & Custom OS)")
 st.divider()
 
 st.sidebar.header("🎛️ AetherMem Controls")
