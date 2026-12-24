@@ -14,7 +14,7 @@ with h_logo:
         st.info("💠 **AM**\nAetherMem")
 with h_text:
     st.title("AetherMem Technologies")
-    st.markdown("**HQ: Jaitu, Punjab** • Sub-Nanosecond (0.8 ns) Socket Interposer & 3.2 ns PCIe Card • **1 GB → Infinite** Elastic Scaling • Universal Cross-OS (Linux, Windows, macOS & Custom OS)")
+    st.markdown("**Jaitu, Punjab** • Sub-Nanosecond (0.8 ns) Socket Interposer & 3.2 ns PCIe Card • **10 TB → Infinite** Enterprise Elastic Scaling • Universal Cross-OS (Linux, Windows, macOS & Custom OS)")
 
 st.divider()
 
@@ -33,10 +33,12 @@ mem_source = st.sidebar.radio("2. Memory Pool Source (3 Flexible Options)", [
     "Mode C: On-Premise Optical Racks (Installed Next to Customer Server)"
 ])
 
-st.sidebar.markdown("**3. Custom Memory Size (1 GB → Infinite)**")
+st.sidebar.markdown("**3. Enterprise Memory Size (Min 10 TB → Infinite)**")
 c1, c2 = st.sidebar.columns([2, 1])
-mem_amount = c1.number_input("Amount", min_value=1.0, max_value=1e290, value=100.0, step=10.0, label_visibility="collapsed")
-mem_unit = c2.selectbox("Unit", ["GB", "TB", "PB", "EB (Exabyte)"], index=2, label_visibility="collapsed")
+mem_unit = c2.selectbox("Unit", ["TB", "PB", "EB (Exabyte)"], index=1, label_visibility="collapsed")
+min_allowed = 10.0 if mem_unit == "TB" else 0.01
+default_val = 100.0 if mem_unit == "PB" else (10.0 if mem_unit == "TB" else 1.0)
+mem_amount = c1.number_input("Amount", min_value=min_allowed, max_value=1e290, value=default_val, step=1.0, label_visibility="collapsed")
 
 quality_mode = st.sidebar.radio("4. Quality & Compression Mode", [
     "Mode 1: Pure Lossless (100% Exact — 6x Reduction)",
@@ -44,8 +46,8 @@ quality_mode = st.sidebar.radio("4. Quality & Compression Mode", [
 ])
 prefetch_acc = st.sidebar.slider("5. AI Prefetcher Accuracy (%)", 95.00, 99.98, 99.90, 0.02)
 
-unit_tb = {"GB": 0.001, "TB": 1.0, "PB": 1000.0, "EB (Exabyte)": 1000000.0}
-plan_tb = float(mem_amount) * unit_tb[mem_unit]
+unit_tb = {"TB": 1.0, "PB": 1000.0, "EB (Exabyte)": 1000000.0}
+plan_tb = max(10.0, float(mem_amount) * unit_tb[mem_unit])
 
 def fmt_num(val):
     if val >= 1e12:
@@ -58,8 +60,6 @@ def fmt_int(val):
     return f"{round(val):,}"
 
 def fmt(tb):
-    if tb < 1.0:
-        return f"{fmt_num(tb * 1000)} GB"
     if tb < 1000.0:
         return f"{fmt_num(tb)} TB"
     if tb < 1000000.0:
@@ -84,7 +84,7 @@ if "Mode A" in mem_source:
     miss_ns = 85.0
     src_name = "Existing Local DDR5 RAM (Multiplied)"
     new_racks_needed = 0.0
-    price_per_tb_inr = 15000.0
+    price_per_tb_inr = 30000.0
     margin_pct = 95
 elif "Mode B" in mem_source:
     miss_ns = 450.0
@@ -118,7 +118,7 @@ your_cost_cr = (plan_tb * price_per_tb_inr) / 1e7
 cust_saved_cr = max(0.0, trad_cost_cr - your_cost_cr)
 
 m1, m2, m3, m4 = st.columns(4)
-m1.metric("Active Unified Memory", plan_str, "1 GB → Infinite (128-Bit)")
+m1.metric("Active Unified Memory", plan_str, "Min 10 TB → Infinite (128-Bit)")
 m2.metric("Effective Read Speed", f"{eff_ns:.2f} ns", f"{sram_ns} ns Hit / {miss_ns:.0f} ns Miss")
 m3.metric("Physical Silicon Needed", phys_str, f"{red:.0f}x Silicon Multiplier")
 m4.metric("Thermal Load (100% Load)", "58°C (58% Cap)", "Liquid Cooled (≤ 60°C)")
@@ -186,7 +186,7 @@ with tr_c:
     st.subheader(f"🔬 Live AI Memory Trace ({sram_ns} ns Mode)")
     if st.button("▶️ Run 50-Step Live Trace") or "tr" not in st.session_state:
         st.session_state["tr"] = [
-            {"Step": i, "Address": fmt(random.uniform(0.001, max(0.002, plan_tb))), "Hit": random.random() < hit_p}
+            {"Step": i, "Address": fmt(random.uniform(1.0, max(2.0, plan_tb))), "Hit": random.random() < hit_p}
             for i in range(1, 51)
         ]
     df_tr = pd.DataFrame([
@@ -202,7 +202,7 @@ with tr_c:
 
 st.subheader("📋 AetherMem Full-Stack Summary")
 st.table(pd.DataFrame({
-    "Feature": ["Scaling Range", "Hardware Option", "Memory Backing Mode", "OS Support", "Effective Latency", "Physical Silicon", "Recurring SaaS Margin", "Cooling & Security"],
+    "Feature": ["Enterprise Scaling Range", "Hardware Option", "Memory Backing Mode", "OS Support", "Effective Latency", "Physical Silicon", "Recurring SaaS Margin", "Cooling & Security"],
     "Traditional": ["Fixed (~1–4 TB)", "DDR5 DIMM Slots", f"{fmt_int(trad_racks)} Racks", "OS-Specific", "85–12,000+ ns", plan_str, "One-Time Hardware", "85°C+ Air; Removable"],
-    "AetherMem": [f"1 GB → Infinite ({plan_str})", hw_name, f"{src_name} ({fmt_int(new_racks_needed)} New Cust. Racks)", "Linux, Win, macOS, Custom", f"{eff_ns:.2f} ns", f"{phys_str} ({red:.0f}x)", f"~{margin_pct}% Monthly SaaS", "≤ 60°C Liquid + Auto-Wipe"]
+    "AetherMem": [f"Min 10 TB → Infinite ({plan_str})", hw_name, f"{src_name} ({fmt_int(new_racks_needed)} New Cust. Racks)", "Linux, Win, macOS, Custom", f"{eff_ns:.2f} ns", f"{phys_str} ({red:.0f}x)", f"~{margin_pct}% Monthly SaaS", "≤ 60°C Liquid + Auto-Wipe"]
 }))
