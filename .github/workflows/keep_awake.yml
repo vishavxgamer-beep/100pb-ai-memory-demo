@@ -1,0 +1,52 @@
+name: Permanent Keep Streamlit Awake
+
+on:
+  schedule:
+    # Runs automatically every 6 hours forever
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keep-awake:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          playwright install chromium
+
+      - name: Open Streamlit App and Click Wake Button
+        run: |
+          python -c "
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              page.goto('https://elasticmem.streamlit.app/', timeout=60000)
+              page.wait_for_timeout(5000)
+              btn = page.locator('button:has-text(\"Yes, get this app back up\")')
+              if btn.is_visible():
+                  btn.click()
+                  page.wait_for_timeout(15000)
+              browser.close()
+          "
+
+      - name: Auto-Commit Heartbeat (Prevents 60-Day Pause Forever)
+        run: |
+          date -u > heartbeat.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add heartbeat.txt
+          git commit -m "Auto heartbeat" || exit 0
+          git push
