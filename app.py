@@ -8,7 +8,10 @@ st.set_page_config(page_title="AetherMem Technologies", page_icon="logo.png" if 
 
 h_logo, h_text = st.columns([1.2, 6])
 with h_logo:
-    st.image("logo.png", width=135) if has_logo else st.info("💠 **AM**\nAetherMem")
+    if has_logo:
+        st.image("logo.png", width=135)
+    else:
+        st.info("💠 **AM**\nAetherMem")
 with h_text:
     st.title("AetherMem Technologies")
     st.markdown("**Jaitu, Punjab** • 0.8 ns Socket Interposer & 3.2 ns PCIe Card • **10 TB → Infinite** Scaling • **CXL 4.0 Ready** • Cross-OS (Linux, Win, macOS, Custom)")
