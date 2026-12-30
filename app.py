@@ -62,7 +62,7 @@ if st.sidebar.button("🔒 Test Tamper Auto-Wipe", use_container_width=True):
 if st.sidebar.button("🛡️ Verify TSP/TDISP Attestation", use_container_width=True):
     st.sidebar.success("✓ CXL 4.0 TEE attested — zero spoofing.")
 if st.sidebar.button("🩹 Simulate Chipkill ECC Failover", use_container_width=True):
-    st.sidebar.info("✓ Optical lane rerouted in 1.8 µs — 0 packets dropped.")
+    st.sidebar.info("✓ Optical lane fault rerouted in 1.8 µs — 0 packets dropped.")
 
 is_socket = "0.8 ns" in form_factor
 sram_ns = 0.8 if is_socket else 3.2
@@ -95,7 +95,7 @@ m1, m2, m3, m4 = st.columns(4)
 m1.metric("Active Unified Memory", plan_str, "Min 10 TB → Infinite (128-Bit)")
 m2.metric("Effective Read Speed", f"{eff_ns:.2f} ns", f"{sram_ns} ns Hit / {miss_ns:.0f} ns CXL 4.0 Miss")
 m3.metric("Physical Silicon Needed", phys_str, f"{red:.0f}x Silicon Multiplier")
-m4.metric("Thermal Load (100% Load)", "58°C (58% Cap)", "Liquid Cooled (≤ 60°C)")
+m4.metric("Thermal Load (100% Load)", "58°C (58% Cap)", "Dual-Die + Liquid (≤ 60°C)")
 
 t1, t2, t3, t4 = st.columns(4)
 t1.metric("Electricity Saved", f"{saved_pct:.1f}%", f"{fmt_num(your_mw)} MW vs {fmt_num(trad_mw)} MW")
@@ -117,7 +117,7 @@ with b2:
     with st.container(border=True):
         st.markdown("### 2️⃣ AetherMem Chip")
         st.warning("**4.5×4.5 cm Socket Interposer (0.8 ns)**" if is_socket else "**16.8×6.9 cm PCIe Card (3.2 ns)**")
-        st.caption(f"• On-Die SRAM + Prefetcher ({prefetch_acc:.2f}%)\n• {red:.0f}x Squeezer + KV-Cache\n• ≤ 60°C Liquid + Auto-Wipe + TSP/TDISP")
+        st.caption(f"• On-Die SRAM + Prefetcher ({prefetch_acc:.2f}%)\n• {red:.0f}x Squeezer + Shadow Backup Die\n• ≤ 60°C Liquid + Auto-Wipe + TSP/TDISP")
 with a2:
     st.markdown("\n\n**⬅️ Bundled ➡️**\n\n`Optics`")
 with b3:
@@ -148,17 +148,17 @@ with q_col:
         st.success(f"**Net Monthly Savings:** **₹{fmt_num(saved_cr)} Cr/mo** (~{round((saved_cr/max(0.0001, trad_cr))*100)}% saved)")
 
 with th_col:
-    st.subheader("🌡️ 3-Stage Thermal Failsafe")
-    temp = st.slider("Test Chip Temperature (°C)", 45, 95, 58)
+    st.subheader("🌡️ 3-Stage Thermal & Backup-Die Failsafe")
+    temp = st.slider("Test Primary Chip Temperature (°C)", 45, 95, 58)
     with st.container(border=True):
         if temp <= 60:
-            st.success(f"**{temp}°C (≤ 60°C Optimal):** 100% workload at {eff_ns:.2f} ns.")
+            st.success(f"**{temp}°C (≤ 60°C Optimal):** Primary chip running 100% workload at {eff_ns:.2f} ns.")
         elif temp <= 75:
-            st.warning(f"**{temp}°C (Stage 1: 61–75°C):** Pump +30% & load shifted — 0% speed loss.")
+            st.warning(f"**{temp}°C (Stage 1: 61–75°C):** Liquid pump +30% & writes shifted to cooler banks — 0% speed loss.")
         elif temp <= 89:
-            st.warning(f"**{temp}°C (Stage 2: 76–89°C):** Compression paced safely below 100°C.")
+            st.warning(f"**{temp}°C (Stage 2: 76–89°C):** Compression paced safely below 100°C silicon limit.")
         else:
-            st.error(f"**{temp}°C (Stage 3: 90°C+):** 0.42 ms snapshot saved & migrated with 0 data loss!")
+            st.error(f"**{temp}°C (Stage 3: 90°C+ — Shadow Backup Die Active):** 0.42 ms snapshot saved; Backup Chip running 100% workload seamlessly until Primary Chip cools back to ≤ 60°C!")
 
 st.divider()
 sdk_c, tr_c = st.columns([1, 2])
@@ -177,5 +177,5 @@ st.subheader("📋 AetherMem Full-Stack Summary")
 st.table(pd.DataFrame({
     "Feature": ["Scaling", "Hardware & Bus", "Backing Mode", "OS Support", "Latency", "Silicon", "SaaS Margin", "Thermal & Security"],
     "Traditional": ["Fixed (~1–4 TB)", "DDR5 / PCIe 5.0", f"{fmt_int(trad_racks)} Racks", "OS-Specific", "85–400+ ns", plan_str, "One-Time", "85°C+ Air; Removable"],
-    "AetherMem": [f"10 TB → Infinite ({plan_str})", f"{hw_name} • CXL 4.0", f"{src_name} ({fmt_int(new_racks)} Racks)", "Linux, Win, Mac, Custom", f"{eff_ns:.2f} ns", f"{phys_str} ({red:.0f}x)", f"~{margin}% Monthly", "≤ 60°C Liquid + Wipe + TSP/TDISP"]
+    "AetherMem": [f"10 TB → Infinite ({plan_str})", f"{hw_name} • CXL 4.0", f"{src_name} ({fmt_int(new_racks)} Racks)", "Linux, Win, Mac, Custom", f"{eff_ns:.2f} ns", f"{phys_str} ({red:.0f}x)", f"~{margin}% Monthly", "≤ 60°C Dual-Die Failover + Wipe + TSP/TDISP"]
 }))
